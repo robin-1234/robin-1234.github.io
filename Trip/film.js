@@ -132,7 +132,7 @@ const mark=(x,f,g,o,sc=1)=>{const[a,b,w,h]=g.b[g.b.length-1],F=f.frame,u=g.u||U,
 const rng=s=>{let v=1+(s*2e9|0);return()=>(v=(v*16807)%2147483647)/2147483647},luck=(f,s)=>{const r=rng(s);r();return f.leak&&r()<.45?f.leak*(1.200+r()*1.800):0};
 const p2=v=>String(v).padStart(2,'0'),dust=(x,[X,Y,W,H],r,old)=>{x.save();if(old){for(let i=0;i<4;i++){const a=X+r()*W;x.globalAlpha=.06+r()*.16;x.fillStyle=r()<.7?'#fff6e0':'#1a1008';x.fillRect(a,Y,W*(.0006+r()*.0012),H)}for(let i=0;i<9;i++){x.globalAlpha=.25+r()*.4;x.fillStyle=r()<.5?'#fff6e0':'#1a1008';x.beginPath();x.ellipse(X+r()*W,Y+r()*H,W*(.001+r()*.0035),W*(.0008+r()*.002),r()*3,0,7);x.fill()}x.globalAlpha=1}x.strokeStyle=x.fillStyle='#fffaf0';for(let i=0,n=2+r()*5|0;i<n;i++){x.globalAlpha=.12+r()*.3;const a=X+r()*W,b=Y+r()*H,q=W*(.0006+r()*.0012);x.beginPath();if(r()<.75){x.arc(a,b,q,0,7);x.fill()}else{x.lineWidth=W*.0007;x.moveTo(a,b);x.quadraticCurveTo(a+W*.01*(r()-.5)*3,b+W*.014,a+W*.012*(r()-.5)*3,b+W*.03*r());x.stroke()}}x.restore()};
 // 照片的大小和每一格的位置，最長 2048。位置照 1440 的版面寫，再一起放大（u 倍）。ar 是替現成照片套的時候，照它原本的比例
-const U=2048/1440,geo=(f,ld,ar,u=U)=>{let W=ld?1440:1080,H=ld?1080:1440,b;const F=f.frame;
+const U=2048/1440,geo=(f,ld,ar,u=U*[1,.75,.56][cfg.low||0])=>{let W=ld?1440:1080,H=ld?1080:1440,b;const F=f.frame;
  if(F==='white')b=[ld?[72,60,W-144,H-240]:[66,66,W-132,H-306]];else if(F==='roll')b=[ld?[75,110,1290,860]:[110,75,860,1290]];
  else if(F==='half'){[W,H]=ld?[960,1440]:[1440,960];b=ld?[[0,0,960,708],[0,732,960,708]]:[[0,0,708,960],[732,0,708,960]]}
  else if(F==='mini'){[W,H]=ld?[1440,904]:[904,1440];b=[ld?[124,67,1038,770]:[67,124,770,1038]]}
@@ -197,22 +197,22 @@ const cell=i=>{const b=i>19,k=i%20;return`<i class="k-i${b?' k-i2':''}" style="b
 const I={x:'<path d="M5 5l14 14M19 5L5 19"/>',rot:'<path d="M12.500 5.500a7.300 7.300 0 1 1-7.100 5.600M12.500 2.500v6l-4-3z"/>',dice:'<path d="M4 7.500h3.200l8.600 9H20M4 16.500h3.200l2.800-3M13.200 10.200l2.600-2.700H20M17.800 5L20.300 7.500 17.800 10M17.800 14l2.500 2.500-2.500 2.500"/>',adj:'<path d="M4.500 7h8M17.500 7h2M4.500 17h2M11.500 17h8"/><circle cx="15" cy="7" r="2.400"/><circle cx="9" cy="17" r="2.400"/>',timer:'<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 1.800M9.500 2.800h5"/>',lit:'<path d="M13 2.800L5.500 13.500h5.700l-1 7.700L18 10.500h-6z"/>',flip:'<path d="M4.500 11a7.600 7.600 0 0 1 13-4.200l2 2M19.500 13a7.600 7.600 0 0 1-13 4.200l-2-2M19.800 4.500v4.300h-4.300M4.200 19.500v-4.300h4.300"/>',down:'<path d="M5 9l7 7 7-7"/>',grid:'<path d="M4.500 4.500h5.800v5.800H4.500zM13.700 4.500h5.800v5.800h-5.800zM4.500 13.700h5.800v5.800H4.500zM13.700 13.700h5.800v5.800h-5.800z"/>'},sv=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 // stamp：1 橫的、2 直的、0 不印。以前存的 true、false 也看得懂
 let cfg={film:'day',stamp:1,timer:0,face:'environment',grid:false};try{cfg={...cfg,...JSON.parse(localStorage.getItem('trip-cam'))}}catch(x){}cfg.stamp=+cfg.stamp||0;
-const keep=()=>{try{localStorage.setItem('trip-cam',JSON.stringify({film:cfg.film,stamp:cfg.stamp,timer:cfg.timer,face:cfg.face,grid:cfg.grid}))}catch(x){}};
+const keep=()=>{try{localStorage.setItem('trip-cam',JSON.stringify({film:cfg.film,stamp:cfg.stamp,timer:cfg.timer,face:cfg.face,grid:cfg.grid,low:cfg.low||0}))}catch(x){}};
+// 拍到一半整個網頁被關掉的話，記號會留著（數字是做到第幾步）。下次打開就改洗小一點的
+const step=n=>{try{n?localStorage.setItem('trip-cam-x',n):localStorage.removeItem('trip-cam-x')}catch(x){}},dead=()=>{let n=0;try{n=+localStorage.getItem('trip-cam-x')||0}catch(x){}step(0);if(n){cfg.low=Math.min(2,(cfg.low||0)+1);keep()}return n};
 const wait=t=>new Promise(r=>setTimeout(r,t)),today=()=>{const n=new Date();return`${n.getFullYear()}-${p2(n.getMonth()+1)}-${p2(n.getDate())}`},clock=()=>{const n=new Date();return p2(n.getHours())+':'+p2(n.getMinutes())},btn=(k,l,h,c='')=>`<button type="button" data-k="${k}" aria-label="${l}"${c}>${h}</button>`;
 // 照片讀成畫布，可以轉 90 度
 const readPic=async(b,n)=>{const i=new Image,u=URL.createObjectURL(b);try{i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight,m=Math.min(1,n/Math.max(w,h)),c=sheet(Math.round(w*m),Math.round(h*m)),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}};
 const turn=p=>{const c=sheet(p.height,p.width),x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(p,0,0);return c};
-// 手機拍出來的照片，方向和左右不一定和畫面一樣。拿按快門那一刻的畫面 f 來比，轉到最像的
-const like=(p,f)=>{const n=20,t=(c,r,m)=>{const s=sheet(n,n),x=s.getContext('2d',{willReadFrequently:true}),a=[];x.translate(n/2,n/2);if(m)x.scale(-1,1);x.rotate(r*Math.PI/2);x.drawImage(c,-n/2,-n/2,n,n);const d=x.getImageData(0,0,n,n).data;let u=0,z=0;for(let i=0;i<d.length;i+=4){const v=d[i]+d[i+1]*2+d[i+2];a.push(v);u+=v/n/n}for(let i=0;i<a.length;i++){a[i]-=u;z+=a[i]*a[i]}z=Math.sqrt(z)||1;return a.map(v=>v/z)},b=t(f,0,0),same=p.width>p.height===f.width>f.height;let w=null;
- for(const r of same?[0,2]:[1,3])for(const m of[0,1]){let s=(r===0||r===1)&&!m?.08:0;t(p,r,m).forEach((v,i)=>s+=v*b[i]);if(!w||s>w.s)w={s,r,m}}for(let i=0;i<w.r;i++)p=turn(p);if(w.m){const c=sheet(p.width,p.height),x=c.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(p,0,0);p=c}return p};
 // o.still：替一張現成的照片套底片 {blob,date,time}。o.save(照片,底片)：存一張，回傳縮圖網址。o.look()：點縮圖，o.pick()：改用手機的相機拍，o.end()：關掉以後
 const open=async o=>{const D=document.getElementById('cam');if(!document.getElementById('cam-css')){const s=document.createElement('style');s.id='cam-css';s.textContent=CSS;document.head.append(s)}
- const still=o.still;Object.assign(cfg,{acc:'',ev:0,tmp:0});
+ const still=o.still,died=dead();Object.assign(cfg,{acc:'',ev:0,tmp:0});
  D.innerHTML=`<div class="k-t">${btn('x','關閉',sv('x'),' class="k-on"')}<span></span>${still?btn('rot','轉 90 度',sv('rot'),' class="k-on"')+btn('dice','換一種漏光和灰塵',sv('dice'),' class="k-on"'):btn('timer','倒數自拍','')+btn('lit','閃光',sv('lit'),' hidden')}${btn('adj','曝光和色溫',sv('adj'))}${btn('stamp','印上日期','<span></span>')}</div>
  <div class="k-v"><video playsinline muted autoplay></video><div class="k-p"><canvas></canvas><canvas class="k-d"></canvas><div class="k-h" hidden></div></div><div class="k-z" hidden></div><b class="k-n" hidden></b><div class="k-m" hidden></div></div><div class="k-c"></div>
  <div class="k-b">${still?'<button type="button" class="sv" data-k="keep">存成新的一張</button>':`<button type="button" class="k-l" data-k="last" aria-label="看剛剛拍的" hidden></button><button type="button" class="sh" data-k="shoot" aria-label="拍照" disabled></button><button type="button" class="rd" data-k="flip" aria-label="前後鏡頭">${sv('flip')}</button>`}</div><div class="k-q" hidden></div><i class="k-f"></i>`;
  const q=s=>D.querySelector(s),cv=q('canvas'),dv=q('.k-d'),paperE=q('.k-p'),vd=q('video'),view=q('.k-v'),msg=q('.k-m'),num=q('.k-n'),hint=q('.k-h'),zoomE=q('.k-z'),panE=q('.k-q'),shutter=q('[data-k=shoot]'),last=q('[data-k=last]');
- let L=null,st=null,ic=null,cap=null,on=true,raf=0,busy=false,seed=Math.random(),tl=0,sc=.8,av=33,cnt=0,was='',pan='',got=[],run=false,trying=false,pic=null,ar=0,out=null,rq=0,zm=1,wide=null,uw=false,lit=false,pk=null,lv=2;vd.muted=true;
+ let L=null,st=null,on=true,raf=0,busy=false,seed=Math.random(),tl=0,sc=.8,av=33,cnt=0,was='',pan='',got=[],run=false,trying=false,pic=null,ar=0,out=null,rq=0,zm=1,wide=null,uw=false,lit=false,pk=null;vd.muted=true;
+ let sorry=died?`上次拍到一半 app 被關掉了，這次改存小一點的（${died}）`:'';
  const film=()=>FILMS.find(f=>f.id===cfg.film)||FILMS[0],multi=()=>({half:2,booth:4})[film().frame]||1,acc=()=>{const a=ACC.find(a=>a.id===cfg.acc)||ACC[0];return a.id==='two'&&multi()>1?ACC[0]:a},dbl=()=>acc().id==='two',need=()=>multi()>1?multi():dbl()?2:1;
  const front=()=>!still&&cfg.face==='user',land=()=>still?ar>1:innerWidth>innerHeight,src=()=>still?pic&&[pic,pic.width,pic.height]:vd.videoWidth?[vd,vd.videoWidth,vd.videoHeight]:null,dpr=()=>Math.min(3,devicePixelRatio||1);
  const opt=()=>{const a=acc();return{mirror:front(),zoom:zm,lens:a.lens||0,star:a.star||0,gel:a.gel||0,ev:cfg.ev,tmp:cfg.tmp,two:got.length&&dbl()?1:0}},txt=()=>({date:cfg.stamp?(still?still.date:today()):'',side:cfg.stamp===2,time:still?still.time:clock()});
@@ -226,7 +226,7 @@ const open=async o=>{const D=document.getElementById('cam');if(!document.getElem
  // 手機跑不動就把取景畫面畫小一點
  const loop=t=>{if(!on||still)return;const d=t-tl;if(d>28){if(d<500){av=av*.92+d*.08;if(++cnt>24&&av>50&&sc>.42){sc*=.8;cnt=0;av=33}}tl=t;paint()}raf=requestAnimationFrame(loop)};
  // 套現成的照片：畫面上的就是會存下來的
- const redo=()=>{if(!still){was='';return}if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const s=src();if(!on||!L||!s||trying)return;const f=film(),g=geo(f,land(),ar);out=develop(L,cv,f,g,opt(),{got:need()>1?got:[],src:s,seed,...txt()});place(g);cv.hidden=true;dv.width=g.W;dv.height=g.H;dv.getContext('2d').drawImage(out,0,0)})};
+ const redo=()=>{if(!still){was='';return}if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const s=src();if(!on||!L||!s||trying)return;const f=film(),g=geo(f,land(),ar);step(7);setTimeout(()=>busy||step(0),1500);out=develop(L,cv,f,g,opt(),{got:need()>1?got:[],src:s,seed,...txt()});place(g);cv.hidden=true;dv.width=g.W;dv.height=g.H;dv.getContext('2d').drawImage(out,0,0)})};
  const bar=()=>{const s=q('[data-k=stamp]'),t=q('[data-k=timer]'),b=q('[data-k=lit]'),k=q('[data-k=keep]');s.firstChild.textContent=short(still?still.date:today());s.setAttribute('aria-pressed',!!cfg.stamp);s.classList.toggle('k-side',cfg.stamp===2);q('[data-k=adj]').setAttribute('aria-pressed',pan==='adj'||!!(cfg.ev||cfg.tmp));
   if(t){t.innerHTML=cfg.timer?cfg.timer+' 秒':sv('timer');t.setAttribute('aria-pressed',!!cfg.timer)}if(b)b.setAttribute('aria-pressed',lit);const lack=need()-got.length-1;if(shutter)shutter.textContent=need()>1?got.length+1:'';if(k)k.textContent=lack>1?`再選 ${lack} 張`:lack>0?'選另一張':'存成新的一張';
   zoomE.hidden=!!still||!st;zoomE.innerHTML=[...(wide&&!front()?[.5]:[]),1,2].map(z=>{const y=z===.5?uw:!uw&&(z===1?zm<2:zm>=2),t=z===.5?'.5':y&&zm!==z?zm.toFixed(1):z;return`<button type="button" data-z="${z}" aria-label="${z} 倍" aria-pressed="${y}">${t}${y?'×':''}</button>`}).join('');
@@ -244,36 +244,32 @@ const open=async o=>{const D=document.getElementById('cam');if(!document.getElem
   const y=document.createElement('div'),ld=land(),t=txt(),m={...opt(),mirror:false,zoom:1,two:0};y.className='k-y';y.innerHTML=`<div class="k-hd"><b>範例</b>${btn('tried','關掉',sv('x'))}</div><div class="k-yg">${FILMS.map(f=>`<button type="button" data-t="${f.id}" aria-current="${f.id===film().id}"><i></i><span>${f.n}</span></button>`).join('')}</div>`;D.append(y);
   for(const f of FILMS){await new Promise(requestAnimationFrame);if(!on||!trying||!y.isConnected)return;const n={half:2,booth:4}[f.frame]||1;try{y.querySelector(`[data-t=${f.id}] i`).append(develop(L,cv,f,geo(f,ld,ar,.25),m,{got:Array(n-1).fill(z),src:[z,z.width,z.height],seed:.260,...t}))}catch(x){}}};
  const tried=()=>{const y=q('.k-y');if(y)y.remove();trying=false;was='';redo()};
- const stop=()=>{if(st)st.getTracks().forEach(t=>t.stop());st=ic=cap=null;vd.srcObject=null};
- // 後鏡頭有真的閃光燈就用它，沒有就一直開著補光；前鏡頭讓螢幕變白
- const bulb=()=>!!(ic&&cap&&cap.fillLightMode&&[...cap.fillLightMode].includes('flash'));
- const torch=async()=>{const t=st&&st.getVideoTracks()[0],c=t&&t.getCapabilities?t.getCapabilities():{},b=q('[data-k=lit]');b.hidden=!front()&&!c.torch&&!bulb();if(c.torch&&!front())try{await t.applyConstraints({advanced:[{torch:lit&&!bulb()}]})}catch(x){if(!bulb())lit=false}if(on)bar()};
+ const stop=()=>{if(st)st.getTracks().forEach(t=>t.stop());st=null;vd.srcObject=null};
+ // 後鏡頭的閃光是一直開著補光；前鏡頭讓螢幕變白
+ const torch=async()=>{const t=st&&st.getVideoTracks()[0],c=t&&t.getCapabilities?t.getCapabilities():{},b=q('[data-k=lit]');b.hidden=!front()&&!c.torch;if(c.torch&&!front())try{await t.applyConstraints({advanced:[{torch:lit}]})}catch(x){lit=false}if(on)bar()};
  const start=async()=>{stop();say('');shutter.disabled=true;const md=navigator.mediaDevices;if(!md||!md.getUserMedia)return say('這支手機不能在這裡開相機','用手機的相機拍');
   try{const v={width:{ideal:1920},height:{ideal:1440}};if(uw&&!front())v.deviceId={exact:wide};else v.facingMode={ideal:cfg.face};const s=await md.getUserMedia({audio:false,video:v});if(!on)return s.getTracks().forEach(t=>t.stop());st=s;vd.srcObject=s;await vd.play().catch(()=>{});for(let i=0;i<60&&!vd.videoWidth;i++)await wait(50);if(!on||st!==s)return;if(!vd.videoWidth)throw new Error('video');
    // 有超廣角的話可以切到 0.5 倍，魚眼會自動用它
    if(wide===null&&!front()){const l=await md.enumerateDevices().catch(()=>[]),w=l.find(d=>d.kind==='videoinput'&&/ultra.?wide|超廣角|超广角/i.test(d.label)&&!/front|前置/i.test(d.label));wide=w?w.deviceId:'';if(!on||st!==s)return}
-   const t=s.getVideoTracks()[0];t.onended=()=>{if(on&&st===s&&!document.hidden)start()};if(typeof ImageCapture==='function'&&ImageCapture.prototype.takePhoto)try{ic=new ImageCapture(t);ic.getPhotoCapabilities().then(c=>{if(on&&st===s){cap=c;torch()}}).catch(()=>{})}catch(x){ic=null}
-   shutter.disabled=false;torch();if(!raf)raf=requestAnimationFrame(loop)}
+   const t=s.getVideoTracks()[0];t.onended=()=>{if(on&&st===s&&!document.hidden)start()};
+   shutter.disabled=false;if(sorry){say(sorry);sorry='';setTimeout(()=>on&&st&&say(''),5000)}torch();if(!raf)raf=requestAnimationFrame(loop)}
   catch(x){if(!on)return;stop();if(uw){uw=false;wide='';return start()}bar();say(x&&(x.name==='NotAllowedError'||x.name==='SecurityError')?'相機沒有打開。把 app 滑掉再開一次，跳出來問的時候按「允許」。還是不行，就到 iPhone「設定」的 Safari 把「相機」改成「允許」':'相機打不開','用手機的相機拍')}};
- // 按快門：iOS 18.4 以後可以真的拍一張完整的照片，比影片的一格清楚很多。拍不成或太慢，就用按下去那一刻的畫面
- const snap=async fast=>{const v=sheet(vd.videoWidth,vd.videoHeight);v.getContext('2d').drawImage(vd,0,0);if(fast)return[v,v.width,v.height];const m=cap&&cap.fillLightMode?[...cap.fillLightMode]:[],W=cap&&cap.imageWidth&&cap.imageWidth.max,H=cap&&cap.imageHeight&&cap.imageHeight.max;let c=v;
-  while(ic&&lv>0){const a=ic,z={},t0=Date.now();if(!front()&&m.includes(lit?'flash':'off'))z.fillLightMode=lit?'flash':'off';if(lv>1&&W>2e3&&H>1400){z.imageWidth=Math.min(W,4032);z.imageHeight=Math.min(H,3024)}
-   try{const b=await Promise.race([a.takePhoto(z),wait(6e3).then(()=>{throw new Error('slow')})]),p=await readPic(b,3072);if(Date.now()-t0>2500&&lv>1)lv=1;if(Math.max(p.width,p.height)>=Math.max(v.width,v.height)*.9)c=like(p,v);break}catch(x){lv--;if(!on||ic!==a)break}}
-  // 拍完如果畫面停住了，把鏡頭重開
-  setTimeout(()=>{const t=st&&st.getVideoTracks()[0];if(on&&t&&!document.hidden&&!busy&&(t.readyState!=='live'||t.muted))start()},1800);return[c,c.width,c.height]};
+ // 按快門：存按下去那一刻的畫面。不要用 ImageCapture.takePhoto()，有些 iPhone 一拍整個網頁就被關掉（WebKit 300258、311754）
+ const snap=()=>{const v=sheet(vd.videoWidth,vd.videoHeight);v.getContext('2d').drawImage(vd,0,0);return[v,v.width,v.height]},free=c=>{c.width=c.height=0};
  const first=s=>{const b=geo(film(),land()).b,[,,w,h]=b[Math.min(got.length,b.length-1)],c=sheet(w,h);L.load(...s);L.raw(w,h,{mirror:front(),zoom:zm});c.getContext('2d').drawImage(cv,0,0);got.push(c);was='';bar()};
- const make=async s=>{busy=true;try{const f=film(),ld=land(),g=geo(f,ld,ar),m=opt(),t={got:need()>1?got:[],src:s,seed:still?seed:Math.random(),...txt()},n=negative(L,cv,g,m,t,ld,ar),a=still?out:develop(L,cv,f,g,m,t);return await Promise.all([jpg(a,.86),jpg(n,.88)])}finally{busy=false;was=''}};
+ // 一張一張來，用完就放掉，手機的記憶體才夠
+ const make=async s=>{busy=true;try{const f=film(),ld=land(),g=geo(f,ld,ar),m=opt(),a0=still&&out,t={got:need()>1?got:[],src:s,seed:still?seed:Math.random(),...txt()};step(2);const n=negative(L,cv,g,m,t,ld,ar);step(3);const N=await jpg(n,.88);free(n);step(4);const a=a0||develop(L,cv,f,g,m,t);step(5);const A=await jpg(a,.86);if(!a0)free(a);return[A,N]}finally{busy=false;was=''}};
  // 洗好的先給你看一眼，再縮到左下角
  const pop=u=>{const i=new Image,a=paperE.getBoundingClientRect(),end=()=>{i.remove();if(on)last.style.backgroundImage=`url(${u})`};i.src=u;i.className='k-u';i.alt='';Object.assign(i.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});i.decode().then(()=>{if(!on)return;const b=last.getBoundingClientRect();D.append(i);if(!i.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return setTimeout(end,600);i.animate([{transform:'none',offset:0},{transform:'none',offset:.6,easing:'cubic-bezier(.5,0,.15,1)'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${b.height/a.height})`,offset:1}],1100).onfinish=end}).catch(end)};
  // 四格按一次，自己倒數連拍四張
- const shoot=async()=>{if(shutter.disabled||!st||busy||trying)return;const auto=multi()===4;shutter.disabled=run=true;try{do{for(let i=cfg.timer||(auto?3:0);i>0&&on&&run;i--){num.hidden=false;num.textContent=i;await wait(1000)}num.hidden=true;if(!on||!st||!run)break;if(lit&&front()){D.classList.add('k-lit');await wait(420);if(!on||!st)return}view.classList.remove('sn');void view.offsetWidth;view.classList.add('sn');shutter.classList.add('k-wait');const s=await snap(auto);D.classList.remove('k-lit');if(!on)return;if(!run)break;
-   if(got.length+1<need())first(s);else{const[a,n]=await make(s);got=[];if(!on)return void o.save(a,n);bar();const u=await o.save(a,n);if(on){last.hidden=false;pop(u)}}shutter.classList.remove('k-wait')}while(auto&&got.length&&on)}
-  catch(x){if(on){say('這張沒有拍成功，再按一次');setTimeout(()=>on&&st&&say(''),1800)}}run=false;D.classList.remove('k-lit');num.hidden=true;shutter.classList.remove('k-wait');if(on)shutter.disabled=!st};
+ const shoot=async()=>{if(shutter.disabled||!st||busy||trying)return;const auto=multi()===4;shutter.disabled=run=true;try{do{for(let i=cfg.timer||(auto?3:0);i>0&&on&&run;i--){num.hidden=false;num.textContent=i;await wait(1000)}num.hidden=true;if(!on||!st||!run)break;if(lit&&front()){D.classList.add('k-lit');await wait(420);if(!on||!st)return}view.classList.remove('sn');void view.offsetWidth;view.classList.add('sn');shutter.classList.add('k-wait');step(1);const s=snap();D.classList.remove('k-lit');if(!on)return;if(!run)break;
+   if(got.length+1<need())first(s);else{const[a,n]=await make(s);got.forEach(free);got=[];step(6);if(!on){await o.save(a,n);return step(0)}bar();const u=await o.save(a,n);if(on){last.hidden=false;pop(u)}}free(s[0]);step(0);shutter.classList.remove('k-wait')}while(auto&&got.length&&on)}
+  catch(x){step(0);if(on){say('這張沒有拍成功，再按一次');setTimeout(()=>on&&st&&say(''),1800)}}run=false;D.classList.remove('k-lit');num.hidden=true;shutter.classList.remove('k-wait');if(on)shutter.disabled=!st};
  // 從相簿選其他幾張
  const more=()=>{pk=document.createElement('input');pk.type='file';pk.accept='image/*';pk.multiple=need()-got.length>2;pk.onchange=async()=>{try{for(const f of[...pk.files].slice(0,need()-got.length-1)){const c=await readPic(f,2560);if(!on)return;got.push(pic);pic=c}all()}catch(x){say('這張照片打不開，換一張試試');setTimeout(()=>on&&say(''),1800)}};pk.click()};
  const again=()=>{if(still&&got.length)pic=got[0];got=[];run=false;was=''},shut=()=>{pan='';panel();bar()};
- const vis=()=>{if(!on||still)return;if(document.hidden)stop();else start()},size=()=>{was='';if(still)redo();else bar()};
- const end=()=>{if(!on)return;on=run=trying=false;cancelAnimationFrame(raf);cancelAnimationFrame(rq);stop();document.removeEventListener('visibilitychange',vis);removeEventListener('resize',size);if(L)L.end();D.onclick=D.onclose=D.oninput=null;D.classList.remove('k-lit','k-op');D.innerHTML='';if(D.open)D.close();o.end&&o.end()};
+ const vis=()=>{if(!on||still)return;if(document.hidden){stop();step(0)}else start()},size=()=>{was='';if(still)redo();else bar()};
+ const end=()=>{if(!on)return;on=run=trying=false;step(0);cancelAnimationFrame(raf);cancelAnimationFrame(rq);stop();document.removeEventListener('visibilitychange',vis);removeEventListener('resize',size);if(L)L.end();D.onclick=D.onclose=D.oninput=null;D.classList.remove('k-lit','k-op');D.innerHTML='';if(D.open)D.close();o.end&&o.end()};
  let p0=0,z0=1;const gap=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
  view.addEventListener('touchstart',e=>{if(e.touches.length===2&&!still){p0=gap(e);z0=zm}},{passive:true});view.addEventListener('touchmove',e=>{if(e.touches.length===2&&p0&&!still){zm=Math.min(5,Math.max(1,z0*gap(e)/p0));if(Math.abs(zm-2)<.05)zm=2;bar()}},{passive:true});view.addEventListener('touchend',()=>p0=0,{passive:true});
  D.onclose=end;D.oninput=e=>{const r=e.target.dataset.r;if(r){cfg[r]=+e.target.value;redo();bar()}};
@@ -288,10 +284,10 @@ const open=async o=>{const D=document.getElementById('cam');if(!document.getElem
   else if(k==='flip'){cfg.face=cfg.face==='user'?'environment':'user';uw=!front()&&!!wide&&acc().lens===1;zm=1;lit=false;was='';keep();start()}
   else if(k==='rot'){if(pic){pic=turn(pic);if(!got.length)ar=Math.min(2,Math.max(.5,pic.width/pic.height));redo()}}else if(k==='dice'){seed=Math.random();redo()}else if(k==='again'){again();all()}
   else if(k==='shoot')shoot();else if(k==='last')o.look&&o.look();else if(k==='pick'){end();o.pick&&o.pick()}
-  else if(k==='keep'){if(got.length+1<need())return more();if(!out||busy)return;b.disabled=true;try{const[a,n]=await make(src());b.textContent='存好了';await o.save(a,n);end()}catch(x){b.disabled=false;b.textContent='再按一次'}}};
+  else if(k==='keep'){if(got.length+1<need())return more();if(!out||busy)return;b.disabled=true;try{const[a,n]=await make(src());b.textContent='存好了';await o.save(a,n);step(0);end()}catch(x){step(0);b.disabled=false;b.textContent='再按一次'}}};
  if(!D.open)D.showModal();bar();slots();
  try{L=lab(cv)}catch(x){return say('這支手機不能套底片')}
  addEventListener('resize',size);document.addEventListener('visibilitychange',vis);
  if(still){pic=await readPic(still.blob,2560);if(!on)return;ar=Math.min(2,Math.max(.5,pic.width/pic.height));all()}else await start()};
-window.Film={FILMS,ACC,open,lab,develop,negative,geo,like};
+window.Film={FILMS,ACC,open,lab,develop,negative,geo};
 })();
